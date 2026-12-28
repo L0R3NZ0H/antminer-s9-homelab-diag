@@ -1,39 +1,36 @@
-# Antminer S9 Homelab Build: Firmware Recovery, Hardware Isolation, and Fleet Telemetry
+# Antminer S9 Hardware Diagnostics Lab: Firmware Recovery, Hashboard Isolation, and PSU Root-Cause Analysis
 
-**Status:** Active Lab Build (To Be Continued, Awaiting Replacement PSU)
+**Status:** Phase 1 Complete (Concluded at Power Supply 12 V Rail Failure Diagnosis)
 
-## Project Goal
-I bought a used Bitmain Antminer S9 to build a hands-on data center diagnostics lab from scratch. My objective is to flash Braiins OS+ so I can safely underclock the miner for a residential 120 V circuit, isolate it on a segmented subnet for security, monitor live fleet telemetry using BTC Tools and Foreman, and document real troubleshooting workflows from the ground up.
+## Project Overview
+I acquired a used Bitmain Antminer S9 to build a practical, hands-on ASIC troubleshooting and fleet monitoring lab from scratch. My goal was to bypass outdated stock firmware with Braiins OS+, safely underclock the miner for a residential 120 V circuit, isolate the unit on a segmented subnet for security, verify live telemetry through BTC Tools, and document every diagnostic step just like a production data center ticket.
 
 ---
 
-## 1. Network Segmentation and Initial Boot Failure
-Before powering on the miner, I connected its Ethernet port to a dedicated travel router configured on an isolated `192.168.10.0/24` subnet, keeping lab traffic completely separated from my main home Wi-Fi network. I assigned the miner a static IP address (`192.168.10.176`) so I would have a consistent endpoint for web portal access and subnet scans.
+## 1. Network Isolation and Initial Boot Failure
+Before energizing the miner, I connected its Ethernet interface to a dedicated travel router running an isolated `192.168.10.0/24` subnet, keeping all lab traffic segmented away from my primary home Wi-Fi network. I assigned the miner a static IP address (`192.168.10.176`) so I would have a predictable endpoint for web management, log pulls, and network scans.
 
-On initial startup with the stock firmware, the miner threw a `Chain [J6] has 0 ASIC` error, and the 18-pin data ribbon cables on `J6` and `J8` repeatedly generated fault codes. Because the unit came with outdated factory firmware, I decided to bypass the internal NAND flash and boot Braiins OS+ directly from an 8 GB microSD card.
+During the first boot on stock firmware, the miner reported a `Chain [J6] has 0 ASIC` fault, while the 18-pin data ribbon cables on `J6` and `J8` repeatedly threw communication errors. Because the control board was running legacy factory firmware, I chose to bypass the internal NAND flash and boot Braiins OS+ directly from an 8 GB microSD card.
 
-### Bypassing Boot Lock with the JP4 Jumper
-At first, the control board refused to boot from the 8 GB microSD card. After inspecting the `AntMiner_ControlBoard_XC7Z010_V1.3` layout, I powered down the unit, pulled the front faceplate off the chassis, unplugged all `J` connectors from the control board, and slid it out to inspect for physical damage and check the boot configuration pins.
+### Bypassing Boot Lock via the JP4 Jumper
+Initially, the control board ignored the 8 GB microSD card and failed to boot. After referencing the `AntMiner_ControlBoard_XC7Z010_V1.3` board layout, I disconnected AC power, removed the front chassis faceplate, unplugged all `J` ribbon and power connectors from the control board, and slid the board out to inspect for physical damage and locate the boot jumper pins.
 
-The board showed no burn marks or blown components. To enable microSD boot mode, I moved the **JP4 jumper cap** over by one pin position, reassembled the control board, and booted directly into Braiins OS+.
+The PCB showed no scorched traces, bulging capacitors, or heat damage. To force microSD boot mode, I shifted the **JP4 jumper cap** over by one pin position, reinstalled the control board, and successfully booted into Braiins OS+.
 
 ![Antminer Control Board JP4 Pin Header](images/control_board_jp4.png)
-*Control board layout (`XC7Z010_V1.3`) showing the JP4 boot jumper pins (top left) adjusted to enable microSD boot.*
+*Control board (`XC7Z010_V1.3`) showing the JP4 boot configuration header (top left) adjusted to enable microSD boot.*
 
 ---
 
-## 2. Baseline Braiins OS+ Configuration and Subnet Discovery
-Once Braiins OS+ loaded, I logged into the web interface using the default `root` credentials and immediately navigated to **Configuration -> Performance** to cap the miner at **350 W**. Setting a strict power ceiling kept thermal output and amperage draw safe while I diagnosed the hashboards.
+## 2. Baseline Power Capping and Subnet Discovery
+Once Braiins OS+ came online, I logged into the web console using the default `root` credentials and went straight to **Configuration -> Performance** to set a strict **350 W** power limit. Capping power early kept thermal output and current draw low while I traced the hashboard faults.
 
-Next, I launched **BTC Tools v1.3.4** on my workstation, updated the scanner IP range to match my isolated travel router subnet (`192.168.10.0-255`), and ran a network scan. BTC Tools immediately discovered the miner at `192.168.10.176`, confirming clean Layer 2/Layer 3 reachability across the isolated VLAN/subnet.
-
-![Initial Braiins OS+ 350 W Configuration](images/braiins_initial_350w.png)
-*Initial Braiins OS+ dashboard showing the 350 W power limit configured prior to hashboard isolation.*
+Next, I opened **BTC Tools v1.3.4** on my workstation, updated the scanner IP range to match my travel router subnet (`192.168.10.0-255`), and ran a sweep. BTC Tools immediately identified the miner at `192.168.10.176`, confirming clean Layer 2 and Layer 3 connectivity across the isolated network.
 
 ---
 
-## 3. Hashboard Isolation and Log-Level Diagnostics
-Even with Braiins OS+ running, the miner cycled its fans loudly for five seconds before going quiet, reporting `0 H/s` and `0 W`. Pulling the live `BOSMINER` system log revealed the exact failure loop:
+## 3. Log-Level Diagnostics and Hashboard Isolation
+Even with Braiins OS+ loaded, the miner spun its fans up to full speed for roughly five seconds before going quiet, displaying `0 H/s` and `0 W` on the dashboard. Inspecting the live `BOSMINER` log revealed the exact enumeration loop:
 
 ```text
 INFO bosminer_am1_s9::hashchain: Starting chip enumeration
