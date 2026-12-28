@@ -27,7 +27,7 @@ Once Braiins OS+ loaded, I logged into the web interface using the default `root
 
 Next, I launched **BTC Tools v1.3.4** on my workstation, updated the scanner IP range to match my isolated travel router subnet (`192.168.10.0-255`), and ran a network scan. BTC Tools immediately discovered the miner at `192.168.10.176`, confirming clean Layer 2/Layer 3 reachability across the isolated VLAN/subnet.
 
-![Initial Braiins OS+ 350 W Configuration](images/braiins_initial_350w.png)
+![Initial Braiins OS+ 350 W Configuration](braiins_initial_350w.png)
 *Initial Braiins OS+ dashboard showing the 350 W power limit configured prior to hashboard isolation.*
 
 ---
@@ -58,12 +58,12 @@ With the two non-responsive outer hashboards disconnected to eliminate unnecessa
 * **Thermals and Cooling:** `45.25 °C` chip temp, `53.50 °C` board temp, fans running quietly at `1,260 / 1,200 RPM` (`1%`)
 * **Pool Status:** Alive and submitting accepted shares (`stratum+tcp://stratum.braiins.com:3333`)
 
-![Braiins OS+ Single Hashboard Hashing at 63 ASICs](images/braiins_working_chain6.png)
+![Braiins OS+ Single Hashboard Hashing at 63 ASICs](braiins_working_chain6.png)
 *Braiins OS+ dashboard confirming all 63 ASIC chips online on Chain 6, hashing at 1.104 TH/s while pulling 176 W.*
 
 I verified the live telemetry inside **BTC Tools v1.3.4**, confirming the scanner picked up the active Braiins OS+ firmware (`2022-09-27`), worker credentials, fan speeds (`1260 / 1260 RPM`), chip temperature (`45-53 °C`), and live hashrate over the `192.168.10.176` static IP.
 
-![BTC Tools Live Subnet Telemetry](images/btc_tools_live.png)
+![BTC Tools Live Subnet Telemetry](btc_tools_live.png)
 *BTC Tools v1.3.4 confirming live hashrate, temperature, fan RPM, and pool worker status on `192.168.10.176`.*
 
 ---
